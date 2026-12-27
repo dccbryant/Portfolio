@@ -15,6 +15,7 @@
    "title": "IBM / Quantum System Two",
    "tile": "IBM Quantum System Two",
    "meta": "IBM Quantum / 2023 / Industrial design",
+   "fact": "Red Dot Best of the Best 2023 and 2024 / iF Gold / D&AD Graphite Pencil / One Show Silver Pencil / ADC Bronze Cube / Fast Company Innovation by Design",
    "hero": "s2-01",
    "blocks": [
     {
@@ -151,6 +152,7 @@
    "title": "IBM / Quantum System Two Launch Film",
    "tile": "IBM Quantum System Two Launch Film",
    "meta": "IBM Quantum / 2023 / Launch film",
+   "fact": "Red Dot Best of the Best 2024, Brands & Communication Design",
    "hero": "s2film-01",
    "blocks": [
     {
@@ -211,6 +213,7 @@
    "title": "IBM / Research Website",
    "tile": "IBM Research Website",
    "meta": "IBM Research / 2026 / research.ibm.com / Web design, interactive explainers",
+   "fact": "Launched December 2026. Being entered for the Webby Awards",
    "hero": "rweb-00",
    "blocks": [
     {
@@ -287,6 +290,7 @@
    "title": "IBM / Quantum Roadmap",
    "tile": "IBM Quantum Roadmap",
    "meta": "IBM Quantum / 2020 to 2026 / Roadmap initiative and design",
+   "fact": "Started in 2020. IBM has met every milestone on it so far",
    "hero": "roadmap-04",
    "blocks": [
     {
@@ -392,6 +396,7 @@
    "title": "IBM / Quantum Website",
    "tile": "IBM Quantum Website",
    "meta": "IBM Quantum / ibm.com/quantum / Web design, content",
+   "fact": "The front door for 275,000+ users, who have run 4.4 trillion circuits",
    "hero": "qweb-01",
    "blocks": [
     {
@@ -451,6 +456,7 @@
    "title": "IBM / A Decade of Quantum on the Cloud",
    "tile": "IBM / A Decade of Quantum on the Cloud",
    "meta": "IBM Quantum / 2026 / Anniversary film",
+   "fact": "Ten years since IBM put the first quantum computer on the cloud",
    "hero": "ten-film",
    "blocks": [
     {
@@ -521,6 +527,7 @@
    "title": "Patents / Quantum Design and Technology",
    "tile": "Quantum patents",
    "meta": "IBM and Rigetti Computing / 2018 to 2026 / Design and technical patents",
+   "fact": "Three granted patents: one design, two technical",
    "hero": "pat-v1",
    "hero_fit": "contain",
    "blocks": [
@@ -647,6 +654,7 @@
    "title": "Roblox Rebrand",
    "tile": "Roblox",
    "meta": "Roblox / 2017 / Brand identity, film, web, packaging",
+   "fact": "Yes, we put the lopsided 'O' in the Roblox logo. The launch film has had 27 million views",
    "hero": "roblox-01",
    "blocks": [
     {
@@ -721,6 +729,7 @@
    "title": "Visa / One Market Center App",
    "tile": "Visa",
    "meta": "Visa / Mobile web app, data visualization, installation",
+   "fact": "Runs on real-time Visa network data. Also installed in the lobby at One Market Center",
    "hero": "visa-film",
    "blocks": [
     {
@@ -777,6 +786,7 @@
    "title": "SoftBank Robotics / Pepper Launch",
    "tile": "SoftBank Robotics",
    "meta": "SoftBank Robotics / 2016 / Developer marketing, portal design and build",
+   "fact": "Launched Pepper to US developers at Google I/O 2016, in five months",
    "hero": "softbank-01",
    "blocks": [
     {
@@ -848,7 +858,8 @@
    "title": "Hasbro / Transformers Mobile Game Launch",
    "tile": "Hasbro / Transformers",
    "meta": "Hasbro / 2016 / Experiential, web, launch campaign",
-   "hero": "transformers-02",
+   "fact": "#1 strategy game in the US within two days. A 14-foot Bumblebee at SXSW",
+   "hero": "transformers-01",
    "blocks": [
     {
      "id": "p1",
@@ -921,13 +932,15 @@
      "type": "image",
      "src": "transformers-09"
     }
-   ]
+   ],
+   "hero_fit": "contain"
   },
   {
    "slug": "google-mlk",
    "title": "Google / MLK",
    "tile": "Google / MLK",
    "meta": "Google / 2013 / Chrome Experiment",
+   "fact": "4.3 million views in five days",
    "hero": "mlk-01",
    "blocks": [
     {
@@ -967,6 +980,7 @@
    "title": "Google / Translate",
    "tile": "Google / Translate",
    "meta": "Google / Launch film",
+   "fact": "Launch film for Google Input Tools",
    "hero": "translate-film",
    "blocks": [
     {

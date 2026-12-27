@@ -77,7 +77,8 @@
       h += p.hero
         ? '<div class="tile-img' + (p.plate ? ' plate' : '') + '">' + img(p.hero, p.tile, i < 3) + '</div>'
         : '<div class="tile-img empty"><span class="label">' + esc(p.tile_note || '') + '</span></div>';
-      h += '<div class="tile-cap">' + ed('span', 'tile-title', p.slug + '.tile', p.tile) + ed('span', 'tile-meta', p.slug + '.meta', p.meta) + '</div>';
+      h += '<div class="tile-cap">' + ed('span', 'tile-title', p.slug + '.tile', p.tile) + ed('span', 'tile-meta', p.slug + '.meta', p.meta) +
+        ((p.fact || editing) ? ed('span', 'tile-fact', p.slug + '.fact', p.fact || '') : '') + '</div>';
       if (editing) h += '<div class="tile-move" data-slug="' + p.slug + '"><button type="button" data-move="-1"' + (i === 0 ? ' disabled' : '') + '>Move earlier</button><button type="button" data-move="1"' + (i === PROJECTS.length - 1 ? ' disabled' : '') + '>Move later</button><span>' + (i + 1) + ' of ' + PROJECTS.length + '</span></div>';
       h += '</a>';
     });
