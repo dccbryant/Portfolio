@@ -90,12 +90,16 @@
   function viewBio() {
     var b = SITE.bio, h = head('bio') + '<article class="project bio">';
     h += '<header class="wrap p-head"><p class="label">' + esc(b.label || 'Bio') + '</p>' + ed('h1', '', 'site.bio.title', b.title) + '</header>';
-    b.paragraphs.forEach(function (t, i) { h += '<section class="wrap copy">' + ed('p', '', 'site.bio.p.' + i, t) + '</section>'; });
+    h += '<div class="wrap bio-body' + (b.photo ? ' has-photo' : '') + '">';
+    if (b.photo) h += '<figure class="bio-photo">' + img(b.photo, b.title, true) + '</figure>';
+    h += '<div class="bio-text">';
+    b.paragraphs.forEach(function (t, i) { h += ed('p', 'bio-p', 'site.bio.p.' + i, t); });
     if (b.facts && b.facts.length) {
-      h += '<section class="wrap awards"><div class="label">' + esc(b.facts_label || 'In brief') + '</div><ul>';
+      h += '<div class="bio-facts"><div class="label">' + esc(b.facts_label || 'In brief') + '</div><ul>';
       b.facts.forEach(function (f, i) { h += '<li>' + ed('span', 'aw-n', 'site.bio.f.' + i + '.name', f.name) + ed('span', 'aw-d', 'site.bio.f.' + i + '.detail', f.detail) + '</li>'; });
-      h += '</ul></section>';
+      h += '</ul></div>';
     }
+    h += '</div></div>';
     h += '<nav class="wrap p-next"><a href="#work"><span class="label">Next</span><span class="next-title">' + esc(SITE.work_label) + '</span></a></nav>';
     return h + foot() + '</article>';
   }

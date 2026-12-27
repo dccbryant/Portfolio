@@ -215,7 +215,7 @@ def build_print():
         paras = ''.join(f'<p class="copy">{bind(val(f"site.bio.p.{i}", t))}</p>' for i, t in enumerate(bio['paragraphs']))
         facts = ''.join(f'<li><span>{esc(val(f"site.bio.f.{i}.name", f["name"]))}</span><span class="d">{esc(val(f"site.bio.f.{i}.detail", f["detail"]))}</span></li>' for i, f in enumerate(bio.get('facts', [])))
         body.append(f'<section class="page biopage"><div class="run"><span>{esc(SITE["name"])}</span><span>{esc(bio.get("label", "Bio"))}</span></div>'
-                    f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1><ul class="b-facts">{facts}</ul></div>'
+                    f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1>{('<div class="b-photo">' + im(bio["photo"]) + '</div>') if bio.get("photo") else ""}<ul class="b-facts">{facts}</ul></div>'
                     f'<div class="b-right">{paras}</div></section>')
     page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(SITE["name"])} / Portfolio</title>

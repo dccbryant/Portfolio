@@ -179,5 +179,19 @@ body.editing .stat-l{margin-top:14px}
   .pt{font-size:21px}
 }
 
-/* bio */
-.bio .copy + .awards{margin-top:calc(var(--gap-l) * -0.3)}
+/* bio: set at reading size, not display size */
+.bio .p-head h1{font-size:clamp(28px,3.4vw,48px);letter-spacing:-.015em}
+.bio-body{padding-top:clamp(28px,4vw,56px)}
+.bio-body.has-photo{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:start}
+.bio-photo{margin:0}
+.bio-photo img{width:100%;height:auto;background:var(--panel);filter:grayscale(1)}
+.bio-text{max-width:38em}
+.bio-p{margin:0 0 1.15em;font-size:clamp(16px,1.3vw,19px);line-height:1.6;font-weight:400;color:#222;text-wrap:pretty}
+.bio-facts{margin-top:clamp(36px,5vw,64px)}
+.bio-facts ul{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--ink)}
+.bio-facts li{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:11px 0 12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;font-weight:400}
+@media (max-width:760px){
+  .bio-body.has-photo{grid-template-columns:1fr}
+  .bio-photo{max-width:220px}
+  .bio-facts li{grid-template-columns:1fr;gap:1px}
+}
