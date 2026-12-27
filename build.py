@@ -210,6 +210,13 @@ def build_print():
     toc = ''.join(f'<li><span class="n">{i+1:02d}</span><span class="t">{esc(val(p["slug"]+".tile", p["tile"]))}</span><span class="m">{esc(val(p["slug"]+".meta", p["meta"]))}</span></li>' for i, p in enumerate(PDF_PROJECTS))
     body.append(f'<section class="page toc"><div class="run"><span>{esc(SITE["name"])}</span><span>Contents</span></div><ol>{toc}</ol></section>')
     for i, p in enumerate(PDF_PROJECTS): body += pages_for(p, i+1)
+    bio = SITE.get('bio')
+    if bio:
+        paras = ''.join(f'<p class="copy">{bind(val(f"site.bio.p.{i}", t))}</p>' for i, t in enumerate(bio['paragraphs']))
+        facts = ''.join(f'<li><span>{esc(val(f"site.bio.f.{i}.name", f["name"]))}</span><span class="d">{esc(val(f"site.bio.f.{i}.detail", f["detail"]))}</span></li>' for i, f in enumerate(bio.get('facts', [])))
+        body.append(f'<section class="page biopage"><div class="run"><span>{esc(SITE["name"])}</span><span>{esc(bio.get("label", "Bio"))}</span></div>'
+                    f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1><ul class="b-facts">{facts}</ul></div>'
+                    f'<div class="b-right">{paras}</div></section>')
     page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(SITE["name"])} / Portfolio</title>
 <link rel="stylesheet" href="assets/css/print.css"></head><body>

@@ -178,3 +178,6 @@ body.editing .stat-l{margin-top:14px}
   .cy-steps button{padding:4px 6px}
   .pt{font-size:21px}
 }
+
+/* bio */
+.bio .copy + .awards{margin-top:calc(var(--gap-l) * -0.3)}

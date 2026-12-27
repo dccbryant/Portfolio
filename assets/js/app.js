@@ -60,7 +60,8 @@
   /* ---------- views ---------- */
   function head(current) {
     return '<header class="wrap site-head"><a class="wordmark" href="#work">' + esc(SITE.name) + '</a>' +
-      '<nav class="site-nav"><a href="#work"' + (current === 'work' ? ' aria-current="page"' : '') + '>Work</a></nav></header>';
+      '<nav class="site-nav"><a href="#work"' + (current === 'work' ? ' aria-current="page"' : '') + '>Work</a>' +
+      (SITE.bio ? '<a href="#bio"' + (current === 'bio' ? ' aria-current="page"' : '') + '>' + esc(SITE.bio.label || 'Bio') + '</a>' : '') + '</nav></header>';
   }
   function foot() {
     return '<footer class="wrap site-foot"><span>' + esc(SITE.footer) + '</span>' + ((SITE.edit_link || framed) ? '<button type="button" data-act="edit">Edit copy and order</button>' : '<span></span>') + '</footer>';
@@ -84,6 +85,19 @@
     });
     h += '</section></div>' + foot();
     return h;
+  }
+
+  function viewBio() {
+    var b = SITE.bio, h = head('bio') + '<article class="project bio">';
+    h += '<header class="wrap p-head"><p class="label">' + esc(b.label || 'Bio') + '</p>' + ed('h1', '', 'site.bio.title', b.title) + '</header>';
+    b.paragraphs.forEach(function (t, i) { h += '<section class="wrap copy">' + ed('p', '', 'site.bio.p.' + i, t) + '</section>'; });
+    if (b.facts && b.facts.length) {
+      h += '<section class="wrap awards"><div class="label">' + esc(b.facts_label || 'In brief') + '</div><ul>';
+      b.facts.forEach(function (f, i) { h += '<li>' + ed('span', 'aw-n', 'site.bio.f.' + i + '.name', f.name) + ed('span', 'aw-d', 'site.bio.f.' + i + '.detail', f.detail) + '</li>'; });
+      h += '</ul></section>';
+    }
+    h += '<nav class="wrap p-next"><a href="#work"><span class="label">Next</span><span class="next-title">' + esc(SITE.work_label) + '</span></a></nav>';
+    return h + foot() + '</article>';
   }
 
   function viewProject(idx) {
@@ -151,9 +165,10 @@
     var r = route(), idx = bySlug(r);
     if (r === 'edit') { editing = true; document.body.classList.add('editing'); location.replace('#work'); return; }
     stopMotion();
-    app.innerHTML = idx >= 0 ? viewProject(idx) : viewIndex();
+    var bio = r === 'bio' && SITE.bio;
+    app.innerHTML = idx >= 0 ? viewProject(idx) : bio ? viewBio() : viewIndex();
     startMotion();
-    document.title = idx >= 0 ? val(PROJECTS[idx].slug + '.title', PROJECTS[idx].title) + ' / ' + SITE.name : SITE.name;
+    document.title = idx >= 0 ? val(PROJECTS[idx].slug + '.title', PROJECTS[idx].title) + ' / ' + SITE.name : bio ? (SITE.bio.label || 'Bio') + ' / ' + SITE.name : SITE.name;
     if (!keepScroll) window.scrollTo(0, 0);
     if (editing) armEditing();
   }
@@ -386,10 +401,13 @@
     if (act === 'save') save();
     if (act === 'done') { if (dirty()) save().then(function () { setEditing(false); }); else setEditing(false); }
     if (act === 'revert') {
-      var r = route(), slug = bySlug(r) >= 0 ? r : 'site';
-      Object.keys(overrides).forEach(function (k) { if (k.indexOf(slug + '.') === 0) delete overrides[k]; });
+      var r = route(), slug = bySlug(r) >= 0 ? r : 'site', onBio = r === 'bio';
+      Object.keys(overrides).forEach(function (k) {
+        var isBio = k.indexOf('site.bio.') === 0;
+        if (slug === 'site' ? (k.indexOf('site.') === 0 && isBio === onBio) : k.indexOf(slug + '.') === 0) delete overrides[k];
+      });
       applyOrder();
-      render(true); setState(slug === 'site' ? 'Original copy and order restored. Save to keep that' : 'Page back to its original copy. Save to keep that');
+      render(true); setState(onBio ? 'Bio back to its original copy. Save to keep that' : slug === 'site' ? 'Original copy and order restored. Save to keep that' : 'Page back to its original copy. Save to keep that');
     }
     if (act === 'export') {
       openSheet('<h2>Export your changes</h2><p>Your copy edits and the order of the work, in one file. Download it and send it in the chat. If nothing downloads, use Copy and paste the text instead.</p>' +

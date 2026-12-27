@@ -98,3 +98,12 @@ ul.awards .d{color:#6f6f6f}
 .pcell img{width:100%;height:auto;box-shadow:0 0 0 .5pt #d9d9d9}
 .pcell .cap{display:block;margin-top:6pt}
 .plates .pcap{position:absolute;left:.7in;bottom:.6in;margin:0;color:#111}
+
+/* bio */
+.biopage .b-left{position:absolute;left:.7in;top:1.3in;bottom:.6in;width:3.7in;display:flex;flex-direction:column}
+.biopage h1{margin:9pt 0 0;font-weight:300;font-size:32pt;line-height:1.07;letter-spacing:-.02em}
+.biopage .b-facts{list-style:none;margin:auto 0 0;padding:0;border-top:.75pt solid #111}
+.biopage .b-facts li{display:flex;flex-direction:column;gap:2pt;padding:7pt 0 7.5pt;border-bottom:.5pt solid #d9d9d9;font-size:10.5pt;line-height:1.3}
+.biopage .b-facts .d{color:#6f6f6f}
+.biopage .b-right{position:absolute;left:5.3in;right:1.3in;top:1.36in}
+.biopage .copy{font-size:15.5pt;line-height:1.4;margin:0 0 .24in}
