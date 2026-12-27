@@ -217,6 +217,12 @@ def build_print():
         body.append(f'<section class="page biopage"><div class="run"><span>{esc(SITE["name"])}</span><span>{esc(bio.get("label", "Bio"))}</span></div>'
                     f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1>{('<div class="b-photo">' + im(bio["photo"]) + '</div>') if bio.get("photo") else ""}<ul class="b-facts">{facts}</ul></div>'
                     f'<div class="b-right">{paras}</div></section>')
+        rec = bio.get('recognition')
+        if rec and rec.get('items'):
+            rows = ''.join(f'<li><span>{esc(val(f"site.bio.r.{i}.name", f["name"]))}</span><span class="d">{esc(val(f"site.bio.r.{i}.detail", f["detail"]))}</span></li>' for i, f in enumerate(rec['items']))
+            body.append(f'<section class="page biopage recpage"><div class="run"><span>{esc(SITE["name"])}</span><span>{esc(rec.get("label", "Recognition"))}</span></div>'
+                        f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{esc(rec.get("label", "Recognition"))}</h1><p class="rec-note">{esc(val("site.bio.rec_note", rec.get("note", "")))}</p></div>'
+                        f'<div class="b-right"><ul class="b-facts rec">{rows}</ul></div></section>')
     page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(SITE["name"])} / Portfolio</title>
 <link rel="stylesheet" href="assets/css/print.css"></head><body>

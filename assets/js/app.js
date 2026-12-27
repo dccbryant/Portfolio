@@ -99,6 +99,12 @@
       b.facts.forEach(function (f, i) { h += '<li>' + ed('span', 'aw-n', 'site.bio.f.' + i + '.name', f.name) + ed('span', 'aw-d', 'site.bio.f.' + i + '.detail', f.detail) + '</li>'; });
       h += '</ul></div>';
     }
+    if (b.recognition && b.recognition.items.length) {
+      var rc = b.recognition;
+      h += '<div class="bio-facts bio-rec"><div class="label">' + esc(rc.label || 'Recognition') + '</div>' + (rc.note ? ed('p', 'rec-note', 'site.bio.rec_note', rc.note) : '') + '<ul>';
+      rc.items.forEach(function (f, i) { h += '<li>' + ed('span', 'aw-n', 'site.bio.r.' + i + '.name', f.name) + ed('span', 'aw-d', 'site.bio.r.' + i + '.detail', f.detail) + '</li>'; });
+      h += '</ul></div>';
+    }
     h += '</div></div>';
     h += '<nav class="wrap p-next"><a href="#work"><span class="label">Next</span><span class="next-title">' + esc(SITE.work_label) + '</span></a></nav>';
     return h + foot() + '</article>';
