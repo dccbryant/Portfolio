@@ -14,8 +14,7 @@
    "paragraphs": [
     "I am Chief Creative Officer at IBM Research. My team looks after design, narrative and marketing for the lab's work in quantum computing, AI and semiconductors. Before this I was Chief Experience Officer of IBM Quantum.",
     "I studied computer science at King's College London. Since then I have worked in advertising, at BBH, FCB and W+K, and in technology, at Google and at Rigetti Computing, where I was Marketing Director. Along the way I co-founded Havoc and Tribal DDB. It adds up to about thirty years.",
-    "Nearly everything here was made with other people: designers, writers, filmmakers, engineers, and the scientists whose work it describes. My part is usually to help find the clear idea in something complicated, and then to help a good team make it well.",
-    "I am a named inventor on three quantum computing patents. The design of IBM Quantum System Two, the work of a large team, has been recognized by Red Dot, iF and D&AD."
+    "Nearly everything here was made with other people: designers, writers, filmmakers, engineers, and the scientists whose work it describes. My part is usually to help find the clear idea in something complicated, and then to help a good team make it well."
    ],
    "facts_label": "In brief",
    "facts": [
@@ -47,7 +46,7 @@
    "photo": "bio",
    "recognition": {
     "label": "Recognition",
-    "note": "Over 40 major awards, including Red Dot Best of the Best, D&AD, The One Show, Effie, Webbys, ADC and Cannes Lions. Listed as inventor on 3 Patents (Technical and Design) for quantum technologies.",
+    "note": "Over 40 major awards, including Red Dot Best of the Best, D&AD, The One Show, Effie, Webby, ADC and Cannes Lions. Named inventor on three quantum technology patents, technical and design.",
     "items": []
    }
   }
