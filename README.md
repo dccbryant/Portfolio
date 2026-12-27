@@ -7,7 +7,7 @@ A static site and a PDF, both built from one content file.
 - `index.html` is the whole site. Pages are routes: `#roblox`, `#ibm-quantum-system-two`, and so on.
 - `content/projects.json` holds every project: order, titles, copy blocks, images, films, results.
 - `content/overrides.json` holds copy edits made on the site. It starts empty.
-- `assets/` holds the stylesheet, the script, IBM Plex Sans and the images.
+- `assets/` holds the stylesheet, the script, the Geist typeface (SIL Open Font License) and the images.
 - `pdf/David-Bryant-Portfolio.pdf` is the standalone PDF. `print.html` is its source.
 
 ## Editing copy on the site
