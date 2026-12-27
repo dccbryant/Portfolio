@@ -28,9 +28,50 @@ def bind(s):
     last = t[i+1:]; prev = t[t.rfind(' ', 0, i)+1:i]
     return t if len(last)+len(prev) > 22 else t[:i] + '&nbsp;' + last
 
+
+# The redrawn FIG. 17 of the parcel patent: a 16 qubit lattice over four epochs. Used live on the site and still in the PDF.
+PARCEL_PATTERNS = [
+    [[(0,0),(1,0),(0,1),(1,1)], [(3,1),(3,2),(3,3)], [(1,3),(2,3)]],
+    [[(2,0),(3,0),(3,1)], [(0,2),(1,2),(1,3),(0,3)]],
+    [[(1,1),(2,1),(2,2),(1,2)], [(0,3),(0,2)], [(3,0),(3,1)]],
+    [[(0,0),(0,1),(0,2)], [(2,2),(3,2),(3,3),(2,3)], [(2,0),(3,0)]],
+    [[(1,0),(2,0),(2,1)], [(0,2),(0,3),(1,3)], [(3,2),(3,3)]],
+    [[(0,1),(1,1),(1,2),(0,2)], [(2,3),(3,3)], [(3,0),(3,1),(2,1)]],
+]
+def parcels_svg():
+    N = 4; a = 60; b = 21; LH = 186; ox = 350; top = 40
+    W = 660; H = top + 3*LH + 2*(N-1)*b + 40
+    def pos(l, i, j): return (ox + (i-j)*a, top + (3-l)*LH + (i+j)*b)
+    def on(p):
+        nodes = set(); links = set()
+        for parcel in PARCEL_PATTERNS[p]:
+            s = set(map(tuple, parcel)); nodes |= s
+            for (i, j) in s:
+                for (di, dj) in ((1, 0), (0, 1)):
+                    if (i+di, j+dj) in s: links.add((i, j, i+di, j+dj))
+        return nodes, links
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" class="parcels-svg" data-patterns="{esc(json.dumps(PARCEL_PATTERNS, separators=(",", ":")))}" role="img" aria-label="Four layers of a 16 qubit processor, with parcels of qubits allocated differently in each epoch">']
+    for (i, j) in ((0, 0), (N-1, 0), (0, N-1), (N-1, N-1)):
+        x0, y0 = pos(3, i, j); x1, y1 = pos(0, i, j); o.append(f'<line class="pv" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}"/>')
+    for l in range(4):
+        nodes, links = on(l)
+        for i in range(N):
+            for j in range(N):
+                for (di, dj) in ((1, 0), (0, 1)):
+                    if i+di < N and j+dj < N:
+                        x0, y0 = pos(l, i, j); x1, y1 = pos(l, i+di, j+dj)
+                        o.append(f'<line class="pl{" on" if (i, j, i+di, j+dj) in links else ""}" data-l="{l}" data-k="{i}-{j}-{i+di}-{j+dj}" x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}"/>')
+        for i in range(N):
+            for j in range(N):
+                x, y = pos(l, i, j); o.append(f'<circle class="pn{" on" if (i, j) in nodes else ""}" data-l="{l}" data-k="{i}-{j}" cx="{x}" cy="{y}" r="9"/>')
+        x, y = pos(l, 0, N-1); o.append(f'<text class="pt" x="{x-34}" y="{y+5}" text-anchor="end">T = {l}</text>')
+    o.append('</svg>')
+    return ''.join(o), W, H
+SVG_PARCELS, SVG_W, SVG_H = parcels_svg()
+
 # ---------------------------------------------------------------- site
 def build_site():
-    payload = json.dumps({'site': SITE, 'projects': PROJECTS, 'dims': DIMS}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    payload = json.dumps({'site': SITE, 'projects': PROJECTS, 'dims': DIMS, 'svg': {'parcels': SVG_PARCELS}}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     page = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -57,7 +98,6 @@ def build_site():
 # ---------------------------------------------------------------- pdf
 def im(name, cls=''):
     return f'<img class="{cls}" src="assets/img/{name}.jpg" alt="">'
-def ar(name): d = DIMS[name]; return d['w']/d['h']
 
 def film_url(b): return ('https://vimeo.com/' + b['vid']) if b['provider'] == 'vimeo' else ('https://www.youtube.com/watch?v=' + b['vid'])
 
@@ -72,8 +112,12 @@ def pages_for(p, num):
             cur = {'text': val(slug+'.'+b['id'], b['text']), 'vis': []}; groups.append(cur)
         elif b['type'] in ('image', 'video', 'row'):
             if cur is None: cur = {'text': None, 'vis': []}; groups.append(cur)
-            if b['type'] == 'row': cur['vis'] += [{'type': 'image', 'src': x} for x in b['images']]
+            if b['type'] == 'row': cur['vis'] += [{'type': 'image', 'src': x, 'plate': b.get('plate'), 'cap': (b.get('caption') if k == 0 else None)} for k, x in enumerate(b['images'])]
             else: cur['vis'].append(b)
+        elif b['type'] in ('cycle', 'parcels'):
+            if cur is None: cur = {'text': None, 'vis': []}; groups.append(cur)
+            if b['type'] == 'cycle': cur['vis'] += [{'type': 'image', 'src': b['frames'][0], 'cap': b['figs'][0] + ' / ' + b['labels'][0]}, {'type': 'plates', 'b': b}]
+            else: cur['vis'].append({'type': 'svg', 'cap': b.get('caption', '')})
         elif b['type'] == 'stats': stats = b
         elif b['type'] == 'awards': awards = b
     # opener
@@ -86,8 +130,11 @@ def pages_for(p, num):
         if b['type'] == 'video':
             u = film_url(b)
             return f'<a class="cell film" href="{u}">{im(b["poster"])}<span class="play"></span><span class="cap">Film / {esc(b["title"])} / {esc(u.replace("https://",""))}</span></a>'
-        return f'<div class="cell">{im(b["src"])}</div>'
-    def name(b): return b['poster'] if b['type'] == 'video' else b['src']
+        cap = f'<span class="cap">{esc(b["cap"])}</span>' if b.get('cap') else ''
+        if b['type'] == 'svg': return f'<div class="cell svgcell capd">{SVG_PARCELS}{cap}</div>'
+        return f'<div class="cell{" plate" if b.get("plate") else ""}{" capd" if cap else ""}">{im(b["src"])}{cap}</div>'
+    def name(b): return b['poster'] if b['type'] == 'video' else b.get('src')
+    def ar(v): return SVG_W/SVG_H if v['type'] == 'svg' else 99 if v['type'] == 'plates' else (DIMS[name(v)]['w']/DIMS[name(v)]['h'])
     def slices(b):
         if b['type'] != 'image': return None
         fs = sorted((ROOT/'assets/img/pdf').glob(b['src'] + '-s*.jpg'))
@@ -118,8 +165,8 @@ def pages_for(p, num):
             cells = ''.join(f'<div class="cell">{im("pdf/" + n)}</div>' for n in slices(vis[0])); ncls = 'strip'
         else:
             talls = 0
-            for v in vis:
-                if not slices(v) and ar(name(v)) < 0.9: talls += 1
+            for v in ([] if vis[0]['type'] == 'svg' else vis):
+                if not slices(v) and ar(v) < 0.9: talls += 1
                 else: break
             take = 3 if talls == 3 else (2 if talls >= 2 else 1)
             while len(first) < take: first.append(rest.pop(0))
@@ -127,22 +174,26 @@ def pages_for(p, num):
         out.append(f'<section class="page split">{run}<div class="t-col"><p class="copy">{bind(text) if text else ""}</p></div><div class="v-col {ncls}">{cells}</div></section>')
         while rest:
             a = rest.pop(0); row = [a]
+            if a['type'] == 'plates':
+                pb = a['b']
+                cells = ''.join(f'<div class="pcell">{im(f)}<span class="cap">{esc(pb["figs"][k+1])} / {esc(pb["labels"][k+1])}</span></div>' for k, f in enumerate(pb['frames'][1:]))
+                out.append(f'<section class="page plates">{run}<div class="pg">{cells}</div><p class="label pcap">{esc(pb.get("caption", ""))}</p></section>'); continue
             if slices(a):
                 cells = ''.join(f'<div class="cell">{im("pdf/" + n)}</div>' for n in slices(a))
                 out.append(f'<section class="page gallery tall strip">{run}<div class="g">{cells}</div></section>'); continue
-            if ar(name(a)) < 0.9:
-                while rest and not slices(rest[0]) and ar(name(rest[0])) < 0.9 and len(row) < 3: row.append(rest.pop(0))
+            if ar(a) < 0.9:
+                while rest and not slices(rest[0]) and ar(rest[0]) < 0.9 and len(row) < 3: row.append(rest.pop(0))
                 kind = 'tall'
-            elif ar(name(a)) > 2.6:
+            elif ar(a) > 2.6:
                 kind = 'one'
             else:
-                if rest and not slices(rest[0]) and 0.9 <= ar(name(rest[0])) <= 2.6: row.append(rest.pop(0))
+                if rest and not slices(rest[0]) and 0.9 <= ar(rest[0]) <= 2.6: row.append(rest.pop(0))
                 kind = 'wide'
             cells = ''.join(vis_html(v) for v in row)
             out.append(f'<section class="page gallery {kind} n{len(row)}">{run}<div class="g">{cells}</div></section>')
     if awards:
         flush()
-        out.append(f'<section class="page awardspage">{run}<p class="label">Awards</p>{aw}{("<div class=res>" + st + "</div>") if st else ""}</section>'); stats_done = True
+        out.append(f'<section class="page awardspage">{run}<p class="label">{esc(awards.get("label", "Awards"))}</p>{aw}{("<div class=res>" + st + "</div>") if st else ""}</section>'); stats_done = True
     flush(final=True)
     if stats and not stats_done:
         out.append(f'<section class="page results">{run}<p class="label">Results</p>{st}</section>')

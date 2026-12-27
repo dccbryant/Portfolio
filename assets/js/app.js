@@ -7,7 +7,7 @@
   'use strict';
 
   var C = JSON.parse(document.getElementById('content').textContent);
-  var SITE = C.site, PROJECTS = C.projects, DIMS = C.dims || {};
+  var SITE = C.site, PROJECTS = C.projects, DIMS = C.dims || {}, SVG = C.svg || {};
   var LS_KEY = 'dbp:overrides:v1', LS_GH = 'dbp:github:v1';
   var app = document.getElementById('app');
   var framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
@@ -36,6 +36,7 @@
     var d = DIMS[name] || {};
     return '<img src="assets/img/' + name + '.jpg" alt="' + esc(alt) + '"' + (d.w ? ' width="' + d.w + '" height="' + d.h + '"' : '') + (eager ? '' : ' loading="lazy"') + ' decoding="async">';
   }
+  function cap(s) { var a = String(s).split(' / '); return '<figcaption class="v-cap"><span>' + esc(a[0]) + '</span>' + (a[1] ? '<span>' + esc(a.slice(1).join(' / ')) + '</span>' : '') + '</figcaption>'; }
   function plain(el) { return (el.innerText || el.textContent || '').replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
   function bySlug(slug) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].slug === slug) return i; return -1; }
 
@@ -57,7 +58,7 @@
     PROJECTS.forEach(function (p, i) {
       h += '<a class="tile" href="#' + p.slug + '">';
       h += p.hero
-        ? '<div class="tile-img">' + img(p.hero, p.tile, i < 3) + '</div>'
+        ? '<div class="tile-img' + (p.plate ? ' plate' : '') + '">' + img(p.hero, p.tile, i < 3) + '</div>'
         : '<div class="tile-img empty"><span class="label">' + esc(p.tile_note || '') + '</span></div>';
       h += '<div class="tile-cap">' + ed('span', 'tile-title', p.slug + '.tile', p.tile) + ed('span', 'tile-meta', p.slug + '.meta', p.meta) + '</div></a>';
     });
@@ -85,12 +86,22 @@
         }
         first = false;
       } else if (b.type === 'row') {
-        h += '<figure class="figure row n' + b.images.length + '">';
+        h += '<figure class="figure row n' + b.images.length + (b.plate ? ' plate' : '') + '">';
         b.images.forEach(function (src) { n++; h += '<div>' + img(src, p.tile + ', image ' + n, false) + '</div>'; });
-        h += '</figure>';
+        h += (b.caption ? cap(b.caption) : '') + '</figure>';
         first = false;
+      } else if (b.type === 'cycle') {
+        // one window, several views of the same thing: cross-fades through them, numerals step by hand
+        h += '<figure class="figure cycle" data-labels="' + esc(JSON.stringify(b.frames.map(function (f, k) { return b.figs[k] + ' / ' + b.labels[k]; }))) + '"><div class="cy-win">';
+        b.frames.forEach(function (src, k) { n++; h += img(src, p.tile + ', ' + b.labels[k].toLowerCase() + ' view', k === 0).replace('<img ', '<img ' + (k === 0 ? 'class="on" ' : '')); });
+        h += '</div><figcaption class="v-cap"><span class="cy-label">' + esc(b.figs[0] + ' / ' + b.labels[0]) + '</span><span class="cy-steps">';
+        b.frames.forEach(function (src, k) { h += '<button type="button" data-step="' + k + '"' + (k === 0 ? ' class="on"' : '') + ' aria-label="' + esc(b.labels[k]) + ' view">' + (k + 1) + '</button>'; });
+        h += '</span></figcaption></figure>';
+        first = false;
+      } else if (b.type === 'parcels') {
+        h += '<figure class="figure parcels"><div class="pc-win">' + (SVG.parcels || '') + '</div>' + (b.caption ? cap(b.caption) : '') + '</figure>';
       } else if (b.type === 'awards') {
-        h += '<section class="wrap awards"><div class="label">Awards</div><ul>';
+        h += '<section class="wrap awards"><div class="label">' + esc(b.label || 'Awards') + '</div><ul>';
         b.items.forEach(function (a, j) {
           h += '<li>' + ed('span', 'aw-n', key + '.' + j + '.name', a.name) + ed('span', 'aw-d', key + '.' + j + '.detail', a.detail) + '</li>';
         });
@@ -119,16 +130,58 @@
   function render(keepScroll) {
     var r = route(), idx = bySlug(r);
     if (r === 'edit') { editing = true; document.body.classList.add('editing'); location.replace('#work'); return; }
+    stopMotion();
     app.innerHTML = idx >= 0 ? viewProject(idx) : viewIndex();
+    startMotion();
     document.title = idx >= 0 ? val(PROJECTS[idx].slug + '.title', PROJECTS[idx].title) + ' / ' + SITE.name : SITE.name;
     if (!keepScroll) window.scrollTo(0, 0);
     if (editing) armEditing();
+  }
+
+  /* ---------- moving figures: cycling views and the parcel lattice ---------- */
+  var timers = [];
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function stopMotion() { timers.forEach(clearInterval); timers = []; }
+  function showStep(fig, k) {
+    var imgs = fig.querySelectorAll('.cy-win img'), btns = fig.querySelectorAll('.cy-steps button');
+    k = (k + imgs.length) % imgs.length; fig._k = k;
+    for (var i = 0; i < imgs.length; i++) { imgs[i].classList.toggle('on', i === k); btns[i].classList.toggle('on', i === k); }
+    fig.querySelector('.cy-label').textContent = JSON.parse(fig.dataset.labels)[k];
+  }
+  function drawParcels(svg, shift) {
+    var pats = JSON.parse(svg.dataset.patterns);
+    for (var l = 0; l < 4; l++) {
+      var on = {};
+      pats[(l + shift) % pats.length].forEach(function (parcel) {
+        var s = {}; parcel.forEach(function (q) { s[q[0] + '-' + q[1]] = 1; on[q[0] + '-' + q[1]] = 1; });
+        parcel.forEach(function (q) {
+          if (s[(q[0] + 1) + '-' + q[1]]) on[q[0] + '-' + q[1] + '-' + (q[0] + 1) + '-' + q[1]] = 1;
+          if (s[q[0] + '-' + (q[1] + 1)]) on[q[0] + '-' + q[1] + '-' + q[0] + '-' + (q[1] + 1)] = 1;
+        });
+      });
+      var els = svg.querySelectorAll('[data-l="' + l + '"]');
+      for (var i = 0; i < els.length; i++) els[i].classList.toggle('on', !!on[els[i].getAttribute('data-k')]);
+    }
+  }
+  function startMotion() {
+    Array.prototype.forEach.call(app.querySelectorAll('.figure.cycle'), function (fig) {
+      fig._k = 0; fig._hold = false;
+      fig.addEventListener('mouseenter', function () { fig._hold = true; });
+      fig.addEventListener('mouseleave', function () { fig._hold = false; });
+      if (!still) timers.push(setInterval(function () { if (!fig._hold && !fig._picked) showStep(fig, fig._k + 1); }, 2600));
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.parcels-svg'), function (svg) {
+      var shift = 0;
+      if (!still) timers.push(setInterval(function () { shift++; drawParcels(svg, shift); }, 2400));
+    });
   }
 
   /* ---------- films ---------- */
   app.addEventListener('click', function (e) {
     var act = e.target.closest('[data-act="edit"]');
     if (act) { setEditing(true); return; }
+    var step = e.target.closest('.cy-steps button');
+    if (step) { var cf = step.closest('.figure.cycle'); cf._picked = true; showStep(cf, +step.dataset.step); return; }
     if (editing && e.target.closest('[data-edit]')) { e.preventDefault(); return; }
     var v = e.target.closest('a.video');
     if (!v || framed) return; // inside a preview frame the link opens the film in a new tab
