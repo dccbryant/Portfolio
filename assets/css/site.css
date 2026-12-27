@@ -190,7 +190,8 @@ body.editing .stat-l{margin-top:14px}
 .bio-facts{margin-top:clamp(36px,5vw,64px)}
 .bio-facts ul{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--ink)}
 .bio-facts li{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:11px 0 12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35;font-weight:400}
-.rec-note{margin:8px 0 0;font-size:12.5px;line-height:1.4;color:var(--mute);font-weight:400}
+.rec-note{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-size:15px;line-height:1.5;color:#222;font-weight:400;text-wrap:pretty}
+.bio-rec{margin-top:clamp(28px,4vw,44px)}
 .bio-rec ul{margin-top:10px}
 .bio-rec li{grid-template-columns:minmax(120px,.42fr) 1fr;gap:16px;padding:8px 0 9px;font-size:12.5px;line-height:1.45}
 @media (max-width:760px){

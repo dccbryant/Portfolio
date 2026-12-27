@@ -47,65 +47,8 @@
    "photo": "bio",
    "recognition": {
     "label": "Recognition",
-    "note": "All of these were won by teams.",
-    "items": [
-     {
-      "name": "Red Dot",
-      "detail": "Best of the Best: IBM Quantum System Two, product design (2024) and design concept (2023); System Two launch film (2024); IBM Quantum System One (2024). Red Dot Award: IBM Quantum website, IBM Quantum brand system (2024)"
-     },
-     {
-      "name": "iF Design Award",
-      "detail": "Gold: IBM Quantum System Two (2025)"
-     },
-     {
-      "name": "D&AD",
-      "detail": "Graphite Pencil: IBM Quantum System Two (2024), KT \"Interviews from Hell\" (2005), Sony Mavica (2000)"
-     },
-     {
-      "name": "The One Show",
-      "detail": "Silver Pencil: IBM Quantum System Two (2024). Gold: HomeAway launch (2011)"
-     },
-     {
-      "name": "ADC",
-      "detail": "Bronze Cube: IBM Quantum System Two (2024)"
-     },
-     {
-      "name": "Fast Company Innovation by Design",
-      "detail": "IBM Quantum System Two, IBM Quantum user experience (2023)"
-     },
-     {
-      "name": "Cannes Lions",
-      "detail": "Cyber Lion: Motorola Q9 (2009), New York Commission on Crime (2008), American Express \"My Life, My Card\" (2006), KT \"Interviews from Hell\" (2005)"
-     },
-     {
-      "name": "Shots Awards, Cannes",
-      "detail": "Grand Prix, Best Film and Special Jury Prize, Best Director: Greenpeace \"Half-life\" (2003)"
-     },
-     {
-      "name": "Webby Awards",
-      "detail": "Roblox rebrand (2017). People's Choice: Google \"March on Washington\" (2015), Motorola Q9 (2008)"
-     },
-     {
-      "name": "Effie",
-      "detail": "Gold: HomeAway launch (2014)"
-     },
-     {
-      "name": "Epica",
-      "detail": "Gold: Care for the Wild \"Fading\" (2005). Silver, twice: KT \"Interviews from Hell\" (2005)"
-     },
-     {
-      "name": "Eurobest",
-      "detail": "Silver, twice: KT \"Interviews from Hell\". Bronze: Hewlett Packard"
-     },
-     {
-      "name": "Also",
-      "detail": "New York Festivals Silver, BIMA Gold and Revolution Awards Best in Category for KT \"Interviews from Hell\". IBM Outstanding Technical Achievement Award (2025)"
-     },
-     {
-      "name": "Juries",
-      "detail": "The One Show (2010, 2017), New York Festivals Grand Jury (2013)"
-     }
-    ]
+    "note": "The teams I have worked with have won over 40 major awards, including Red Dot Best of the Best, D&AD, The One Show, an Effie, Cannes Lions and the Shots Grand Prix at Cannes.",
+    "items": []
    }
   }
  },

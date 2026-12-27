@@ -214,8 +214,10 @@ def build_print():
     if bio:
         paras = ''.join(f'<p class="copy">{bind(val(f"site.bio.p.{i}", t))}</p>' for i, t in enumerate(bio['paragraphs']))
         facts = ''.join(f'<li><span>{esc(val(f"site.bio.f.{i}.name", f["name"]))}</span><span class="d">{esc(val(f"site.bio.f.{i}.detail", f["detail"]))}</span></li>' for i, f in enumerate(bio.get('facts', [])))
+        _rec = bio.get('recognition') or {}
+        rec_line = (f'<p class="label b-rec-l">{esc(_rec.get("label", "Recognition"))}</p><p class="b-rec">{bind(val("site.bio.rec_note", _rec["note"]))}</p>') if _rec.get('note') else ''
         body.append(f'<section class="page biopage"><div class="run"><span>{esc(SITE["name"])}</span><span>{esc(bio.get("label", "Bio"))}</span></div>'
-                    f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1>{('<div class="b-photo">' + im(bio["photo"]) + '</div>') if bio.get("photo") else ""}<ul class="b-facts">{facts}</ul></div>'
+                    f'<div class="b-left"><p class="label">{esc(bio.get("label", "Bio"))}</p><h1>{bind(val("site.bio.title", bio["title"]))}</h1>{('<div class="b-photo">' + im(bio["photo"]) + '</div>') if bio.get("photo") else ""}<ul class="b-facts">{facts}</ul>{rec_line}</div>'
                     f'<div class="b-right">{paras}</div></section>')
         rec = bio.get('recognition')
         if rec and rec.get('items'):

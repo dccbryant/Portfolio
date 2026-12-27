@@ -113,3 +113,5 @@ ul.awards .d{color:#6f6f6f}
 .recpage .b-right{left:5.3in;right:.9in;top:1.3in}
 .recpage .b-facts.rec{margin:0}
 .recpage .b-facts.rec li{grid-template-columns:1.9in 1fr;gap:.2in;padding:5pt 0 5.5pt;font-size:8.8pt;line-height:1.38}
+.biopage .b-rec-l{margin:.26in 0 0}
+.biopage .b-rec{margin:5pt 0 0;padding-top:6pt;border-top:.75pt solid #111;font-size:8.6pt;line-height:1.45;font-weight:400;color:#222}
