@@ -100,13 +100,12 @@ ul.awards .d{color:#6f6f6f}
 .plates .pcap{position:absolute;left:.7in;bottom:.6in;margin:0;color:#111}
 
 /* bio */
-.biopage .b-left{position:absolute;left:.7in;top:1.3in;bottom:.6in;width:3.7in;display:flex;flex-direction:column}
-.biopage h1{margin:9pt 0 0;font-weight:300;font-size:32pt;line-height:1.07;letter-spacing:-.02em}
-.biopage .b-facts{list-style:none;margin:auto 0 0;padding:0;border-top:.75pt solid #111}
-.biopage .b-facts li{display:flex;flex-direction:column;gap:2pt;padding:7pt 0 7.5pt;border-bottom:.5pt solid #d9d9d9;font-size:10.5pt;line-height:1.3}
-.biopage .b-facts .d{color:#6f6f6f}
+.biopage .b-left{position:absolute;left:.7in;top:1.3in;width:3.7in}
+.biopage h1{margin:9pt 0 0;font-weight:300;font-size:26pt;line-height:1.07;letter-spacing:-.02em}
+.biopage .b-photo{width:2.2in;margin:.32in 0 0}
+.biopage .b-photo img{width:100%;height:auto;filter:grayscale(1)}
 .biopage .b-right{position:absolute;left:5.3in;right:2.5in;top:1.36in}
 .biopage .copy{font-size:12pt;line-height:1.55;margin:0 0 .19in;font-weight:400;color:#222}
-.biopage h1{font-size:26pt}
-.biopage .b-photo{width:1.9in;margin:.3in 0 0}
-.biopage .b-photo img{width:100%;height:auto;filter:grayscale(1)}
+.biopage .b-facts{list-style:none;margin:.34in 0 0;padding:0;border-top:.75pt solid #111}
+.biopage .b-facts li{display:grid;grid-template-columns:1.55in 1fr;gap:.15in;padding:5pt 0 5.5pt;border-bottom:.5pt solid #d9d9d9;font-size:8.6pt;line-height:1.3;font-weight:400}
+.biopage .b-facts .d{color:#6f6f6f}
