@@ -1,0 +1,319 @@
+/* David Bryant portfolio.
+   The site is drawn from the content block in index.html (built from content/projects.json).
+   Copy edits ("tweaks") are stored as overrides, keyed by element, and layered on top:
+     content/overrides.json (in the repo)  <  hosted store (when the page has one)  <  this browser
+*/
+(function () {
+  'use strict';
+
+  var C = JSON.parse(document.getElementById('content').textContent);
+  var SITE = C.site, PROJECTS = C.projects, DIMS = C.dims || {};
+  var LS_KEY = 'dbp:overrides:v1', LS_GH = 'dbp:github:v1';
+  var app = document.getElementById('app');
+  var framed = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+  var base = {};      // overrides that came from the repo file or the hosted store
+  var overrides = {}; // what is on screen now (base + local edits)
+  var savedJSON = '{}';
+  var editing = false;
+  var hosted = null;  // hosted document store, when the page is served with one
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function val(key, fallback) { return Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : fallback; }
+  // Widow control: keep the last two words of a block together.
+  function bind(s) {
+    var t = esc(s), i = t.lastIndexOf(' ');
+    if (i < 0) return t;
+    var last = t.slice(i + 1), prev = t.slice(t.lastIndexOf(' ', i - 1) + 1, i);
+    if (last.length + prev.length > 22) return t;
+    return t.slice(0, i) + '&nbsp;' + last;
+  }
+  function ed(tag, cls, key, fallback) {
+    return '<' + tag + (cls ? ' class="' + cls + '"' : '') + ' data-edit="' + key + '" data-orig="' + esc(fallback) + '">' + bind(val(key, fallback)) + '</' + tag + '>';
+  }
+  function img(name, alt, eager) {
+    var d = DIMS[name] || {};
+    return '<img src="assets/img/' + name + '.jpg" alt="' + esc(alt) + '"' + (d.w ? ' width="' + d.w + '" height="' + d.h + '"' : '') + (eager ? '' : ' loading="lazy"') + ' decoding="async">';
+  }
+  function plain(el) { return (el.innerText || el.textContent || '').replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
+  function bySlug(slug) { for (var i = 0; i < PROJECTS.length; i++) if (PROJECTS[i].slug === slug) return i; return -1; }
+
+  /* ---------- views ---------- */
+  function head(current) {
+    return '<header class="wrap site-head"><a class="wordmark" href="#work">' + esc(SITE.name) + '</a>' +
+      '<nav class="site-nav"><a href="#work"' + (current === 'work' ? ' aria-current="page"' : '') + '>Work</a></nav></header>';
+  }
+  function foot() {
+    return '<footer class="wrap site-foot"><span>' + esc(SITE.footer) + '</span>' + ((SITE.edit_link || framed) ? '<button type="button" data-act="edit">Edit copy</button>' : '<span></span>') + '</footer>';
+  }
+
+  function viewIndex() {
+    var h = head('work');
+    h += '<section class="wrap intro">' + ed('h1', '', 'site.intro', SITE.intro);
+    (SITE.intro_lines || []).forEach(function (line, i) { h += ed('p', 'intro-line', 'site.intro_line.' + i, line); });
+    h += '</section>';
+    h += '<div class="wrap"><div class="tiles-label label">' + esc(SITE.work_label) + '</div><section class="tiles">';
+    PROJECTS.forEach(function (p, i) {
+      h += '<a class="tile" href="#' + p.slug + '">';
+      h += p.hero
+        ? '<div class="tile-img">' + img(p.hero, p.tile, i < 3) + '</div>'
+        : '<div class="tile-img empty"><span class="label">' + esc(p.tile_note || '') + '</span></div>';
+      h += '<div class="tile-cap">' + ed('span', 'tile-title', p.slug + '.tile', p.tile) + ed('span', 'tile-meta', p.slug + '.meta', p.meta) + '</div></a>';
+    });
+    h += '</section></div>' + foot();
+    return h;
+  }
+
+  function viewProject(idx) {
+    var p = PROJECTS[idx], next = PROJECTS[(idx + 1) % PROJECTS.length];
+    var h = head('') + '<article class="project">';
+    h += '<header class="wrap p-head">' + ed('p', 'label', p.slug + '.meta', p.meta) + ed('h1', '', p.slug + '.title', p.title) + '</header>';
+    var n = 0, first = true;
+    p.blocks.forEach(function (b) {
+      var key = p.slug + '.' + b.id;
+      if (b.type === 'text') {
+        h += '<section class="wrap copy">' + ed('p', '', key, b.text) + '</section>';
+      } else if (b.type === 'image') {
+        n++;
+        if (b.size === 'pan') {
+          var d = DIMS[b.src] || { w: 1, h: 3 };
+          h += '<figure class="figure pan"><div class="pan-win" style="--dur:' + Math.max(18, Math.round(d.h / d.w * 9)) + 's">' + img(b.src, p.tile + ', full page', false) +
+            '</div><figcaption class="v-cap"><span>The full page, top to bottom</span><span>Hover to pause</span></figcaption></figure>';
+        } else {
+          h += '<figure class="figure' + (b.size === 'narrow' ? ' narrow' : '') + '">' + img(b.src, p.tile + ', image ' + n, first) + '</figure>';
+        }
+        first = false;
+      } else if (b.type === 'row') {
+        h += '<figure class="figure row n' + b.images.length + '">';
+        b.images.forEach(function (src) { n++; h += '<div>' + img(src, p.tile + ', image ' + n, false) + '</div>'; });
+        h += '</figure>';
+        first = false;
+      } else if (b.type === 'awards') {
+        h += '<section class="wrap awards"><div class="label">Awards</div><ul>';
+        b.items.forEach(function (a, j) {
+          h += '<li>' + ed('span', 'aw-n', key + '.' + j + '.name', a.name) + ed('span', 'aw-d', key + '.' + j + '.detail', a.detail) + '</li>';
+        });
+        h += '</ul></section>';
+      } else if (b.type === 'video') {
+        var url = b.provider === 'vimeo' ? 'https://vimeo.com/' + b.vid : 'https://www.youtube.com/watch?v=' + b.vid;
+        h += '<figure class="figure"><a class="video" href="' + url + '" target="_blank" rel="noopener" data-provider="' + b.provider + '" data-vid="' + esc(b.vid) + '" aria-label="Play film: ' + esc(b.title) + '">' +
+          img(b.poster, b.title, first) + '<span class="play"></span></a>' +
+          '<figcaption class="v-cap"><span>Film / ' + esc(b.title) + '</span><a href="' + url + '" target="_blank" rel="noopener">' + (b.provider === 'vimeo' ? 'Vimeo' : 'YouTube') + '</a></figcaption></figure>';
+        first = false;
+      } else if (b.type === 'stats') {
+        h += '<section class="wrap stats">';
+        b.items.forEach(function (s, j) {
+          h += '<div class="stat">' + ed('div', 'stat-v', key + '.' + j + '.value', s.value) + ed('div', 'stat-l', key + '.' + j + '.label', s.label) + '</div>';
+        });
+        h += '</section>';
+      }
+    });
+    h += '<nav class="wrap p-next"><a href="#' + next.slug + '"><span class="label">Next</span><span class="next-title">' + bind(val(next.slug + '.title', next.title)) + '</span></a>' +
+      '<a class="label p-all" href="#work">All work</a></nav>';
+    h += foot() + '</article>';
+    return h;
+  }
+
+  function route() { return (location.hash || '').replace(/^#/, ''); }
+  function render(keepScroll) {
+    var r = route(), idx = bySlug(r);
+    if (r === 'edit') { editing = true; document.body.classList.add('editing'); location.replace('#work'); return; }
+    app.innerHTML = idx >= 0 ? viewProject(idx) : viewIndex();
+    document.title = idx >= 0 ? val(PROJECTS[idx].slug + '.title', PROJECTS[idx].title) + ' / ' + SITE.name : SITE.name;
+    if (!keepScroll) window.scrollTo(0, 0);
+    if (editing) armEditing();
+  }
+
+  /* ---------- films ---------- */
+  app.addEventListener('click', function (e) {
+    var act = e.target.closest('[data-act="edit"]');
+    if (act) { setEditing(true); return; }
+    if (editing && e.target.closest('[data-edit]')) { e.preventDefault(); return; }
+    var v = e.target.closest('a.video');
+    if (!v || framed) return; // inside a preview frame the link opens the film in a new tab
+    e.preventDefault();
+    var src = v.dataset.provider === 'vimeo'
+      ? 'https://player.vimeo.com/video/' + v.dataset.vid + '?autoplay=1&title=0&byline=0&portrait=0'
+      : 'https://www.youtube-nocookie.com/embed/' + v.dataset.vid + '?autoplay=1&rel=0';
+    var f = document.createElement('iframe');
+    f.src = src; f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true; f.title = v.getAttribute('aria-label') || 'Film';
+    var box = document.createElement('div'); box.className = 'video'; box.appendChild(f);
+    v.replaceWith(box);
+  });
+
+  /* ---------- storage ---------- */
+  function readLocal() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { return null; } }
+  function writeLocal(obj) { try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); return true; } catch (e) { return false; } }
+  function ghConf() { try { return JSON.parse(localStorage.getItem(LS_GH) || 'null'); } catch (e) { return null; } }
+  function dirty() { return JSON.stringify(overrides) !== savedJSON; }
+  function clean(obj) { var o = {}; Object.keys(obj || {}).sort().forEach(function (k) { if (typeof obj[k] === 'string') o[k] = obj[k]; }); return o; }
+
+  function adopt(remote) { // remote overrides arrived: keep any local edits on top
+    if (editing && dirty()) { base = clean(remote); return; }
+    var local = readLocal();
+    base = clean(remote);
+    // Edits already saved to a shared store give way to that store, except just after a save (a host can lag).
+    var stale = local && local.synced && (Date.now() - (local.at || 0) > 10 * 60 * 1000);
+    overrides = clean(Object.assign({}, base, local && local.overrides && !stale ? local.overrides : {}));
+    savedJSON = JSON.stringify(overrides);
+    if (!document.activeElement || !document.activeElement.closest || !document.activeElement.closest('[data-edit]')) render(true);
+  }
+
+  function loadRemote() {
+    fetch('content/overrides.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { if (j && Object.keys(j).length) adopt(Object.assign({}, j, base)); })
+      .catch(function () {});
+    if (window.claude && typeof window.claude.use === 'function') {
+      window.claude.use('db').then(function (db) {
+        if (!db) return;
+        hosted = db;
+        return db.doc('portfolio/overrides').get().then(function (snap) {
+          if (snap && snap.exists) {
+            var d = snap.data() || {}, j = {};
+            try { j = JSON.parse(d.json || '{}'); } catch (e) {}
+            adopt(Object.assign({}, base, j));
+          }
+          paintBar();
+        });
+      }).catch(function () {});
+    }
+  }
+
+  function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function saveGitHub(obj) {
+    var g = ghConf();
+    if (!g || !g.token || !g.repo) return Promise.resolve('skipped');
+    var api = 'https://api.github.com/repos/' + g.repo + '/contents/content/overrides.json';
+    var hdr = { 'Authorization': 'Bearer ' + g.token, 'Accept': 'application/vnd.github+json' };
+    var q = g.branch ? '?ref=' + encodeURIComponent(g.branch) : '';
+    return fetch(api + q, { headers: hdr }).then(function (r) { return r.status === 404 ? {} : r.json(); }).then(function (cur) {
+      var body = { message: 'Update portfolio copy', content: b64(JSON.stringify(obj, null, 2) + '\n') };
+      if (cur && cur.sha) body.sha = cur.sha;
+      if (g.branch) body.branch = g.branch;
+      return fetch(api, { method: 'PUT', headers: hdr, body: JSON.stringify(body) });
+    }).then(function (r) { if (!r.ok) throw new Error('GitHub answered ' + r.status); return 'ok'; });
+  }
+
+  function save() {
+    var obj = clean(overrides), notes = [];
+    var okLocal = writeLocal({ overrides: obj, at: Date.now(), synced: false });
+    notes.push(okLocal ? 'this browser' : null);
+    var jobs = [];
+    if (hosted) {
+      jobs.push(hosted.doc('portfolio/overrides').set({ json: JSON.stringify(obj), updated: new Date().toISOString() })
+        .then(function () { notes.push('the hosted page'); }).catch(function () { notes.push(null); }));
+    }
+    jobs.push(saveGitHub(obj).then(function (r) { if (r === 'ok') notes.push('GitHub'); }).catch(function (e) { notes.push('!GitHub: ' + e.message); }));
+    setState('Saving');
+    return Promise.all(jobs).then(function () {
+      savedJSON = JSON.stringify(overrides);
+      if (notes.indexOf('the hosted page') >= 0 || notes.indexOf('GitHub') >= 0) writeLocal({ overrides: obj, at: Date.now(), synced: true });
+      var good = notes.filter(function (n) { return n && n[0] !== '!'; }), bad = notes.filter(function (n) { return n && n[0] === '!'; });
+      setState(good.length ? 'Saved to ' + good.join(', ') + (bad.length ? '. Not saved to ' + bad.map(function (b) { return b.slice(1); }).join(', ') : '') : 'Could not save. Use Export to keep a copy', true);
+      markChanged();
+    });
+  }
+
+  /* ---------- edit mode ---------- */
+  var bar = document.createElement('div');
+  bar.className = 'editbar';
+  bar.innerHTML = '<span class="state"></span><button type="button" data-b="save" class="primary">Save</button><button type="button" data-b="export">Export</button><button type="button" data-b="github">GitHub</button><button type="button" data-b="revert">Revert page</button><button type="button" data-b="done">Done</button>';
+  document.body.appendChild(bar);
+  var sheet = document.createElement('div');
+  sheet.className = 'sheet';
+  document.body.appendChild(sheet);
+  var stateMsg = '';
+  function setState(msg) { stateMsg = msg; paintBar(); }
+  function paintBar() {
+    var s = bar.querySelector('.state');
+    s.innerHTML = '<b>Editing copy.</b> ' + esc(stateMsg || (dirty() ? 'Unsaved changes' : 'Click any outlined text to change it'));
+    bar.querySelector('[data-b="save"]').disabled = !dirty();
+  }
+  function markChanged() {
+    app.querySelectorAll('[data-edit]').forEach(function (el) {
+      el.classList.toggle('changed', Object.prototype.hasOwnProperty.call(overrides, el.dataset.edit));
+    });
+  }
+  function armEditing() {
+    app.querySelectorAll('[data-edit]').forEach(function (el) {
+      el.setAttribute('contenteditable', 'true'); el.setAttribute('spellcheck', 'true');
+    });
+    markChanged(); paintBar();
+  }
+  function setEditing(on) {
+    editing = on;
+    document.body.classList.toggle('editing', on);
+    if (on) { stateMsg = ''; armEditing(); window.scrollTo(0, 0); }
+    else { render(true); }
+  }
+  app.addEventListener('input', function (e) {
+    var el = e.target.closest && e.target.closest('[data-edit]');
+    if (!el || !editing) return;
+    var key = el.dataset.edit, t = plain(el);
+    if (t === el.dataset.orig && !Object.prototype.hasOwnProperty.call(base, key)) delete overrides[key]; else overrides[key] = t;
+    el.classList.toggle('changed', Object.prototype.hasOwnProperty.call(overrides, key));
+    stateMsg = ''; paintBar();
+  });
+  app.addEventListener('keydown', function (e) {
+    if (editing && e.key === 'Enter' && e.target.closest && e.target.closest('[data-edit]')) { e.preventDefault(); e.target.blur(); }
+  });
+  app.addEventListener('paste', function (e) {
+    if (!editing || !(e.target.closest && e.target.closest('[data-edit]'))) return;
+    e.preventDefault();
+    var t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ');
+    document.execCommand('insertText', false, t);
+  });
+
+  function openSheet(html) { sheet.innerHTML = '<div class="sheet-in">' + html + '</div>'; sheet.classList.add('open'); }
+  function closeSheet() { sheet.classList.remove('open'); sheet.innerHTML = ''; }
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet || e.target.closest('[data-s="close"]')) { closeSheet(); return; }
+    if (e.target.closest('[data-s="copy"]')) {
+      var ta = sheet.querySelector('textarea'), msg = sheet.querySelector('.msg');
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(ta.value) : Promise.reject())
+        .then(function () { msg.textContent = 'Copied.'; })
+        .catch(function () { ta.focus(); ta.select(); msg.textContent = 'Select all and copy.'; });
+    }
+    if (e.target.closest('[data-s="ghsave"]')) {
+      var repo = sheet.querySelector('#gh-repo').value.trim(), branch = sheet.querySelector('#gh-branch').value.trim(), token = sheet.querySelector('#gh-token').value.trim();
+      var prev = ghConf() || {};
+      try { localStorage.setItem(LS_GH, JSON.stringify({ repo: repo, branch: branch, token: token || prev.token || '' })); } catch (err) {}
+      closeSheet(); setState('GitHub details stored in this browser');
+    }
+    if (e.target.closest('[data-s="ghclear"]')) { try { localStorage.removeItem(LS_GH); } catch (err) {} closeSheet(); setState('GitHub details removed'); }
+  });
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var act = b.dataset.b;
+    if (act === 'save') save();
+    if (act === 'done') { if (dirty()) save().then(function () { setEditing(false); }); else setEditing(false); }
+    if (act === 'revert') {
+      var r = route(), slug = bySlug(r) >= 0 ? r : 'site';
+      Object.keys(overrides).forEach(function (k) { if (k.indexOf(slug + '.') === 0) delete overrides[k]; });
+      render(true); setState('Page back to its original copy. Save to keep that');
+    }
+    if (act === 'export') {
+      openSheet('<h2>Export copy changes</h2><p>These are your edits. Paste them into the chat, or save them as <b>content/overrides.json</b> in the repository.</p>' +
+        '<textarea readonly>' + esc(JSON.stringify(clean(overrides), null, 2)) + '</textarea><div class="msg"></div>' +
+        '<div class="row"><button type="button" class="primary" data-s="copy">Copy</button><button type="button" data-s="close">Close</button></div>');
+    }
+    if (act === 'github') {
+      var g = ghConf() || {};
+      openSheet('<h2>Save to GitHub</h2><p>Optional. With a fine-grained token that has Contents read and write on one repository, Save also commits your edits to <b>content/overrides.json</b>. The token stays in this browser. It does not work inside a Claude preview, which blocks outside connections.</p>' +
+        '<label for="gh-repo">Repository</label><input id="gh-repo" placeholder="dccbryant/portfolio" value="' + esc(g.repo || 'dccbryant/portfolio') + '" autocomplete="off">' +
+        '<label for="gh-branch">Branch</label><input id="gh-branch" placeholder="main" value="' + esc(g.branch || 'main') + '" autocomplete="off">' +
+        '<label for="gh-token">Token' + (g.token ? ' (one is stored; leave empty to keep it)' : '') + '</label><input id="gh-token" type="password" autocomplete="off">' +
+        '<div class="row"><button type="button" class="primary" data-s="ghsave">Store</button><button type="button" data-s="ghclear">Remove</button><button type="button" data-s="close">Close</button></div>');
+    }
+  });
+  window.addEventListener('beforeunload', function (e) { if (editing && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- start ---------- */
+  var local = readLocal();
+  overrides = clean(local && local.overrides ? local.overrides : {});
+  savedJSON = JSON.stringify(overrides);
+  window.addEventListener('hashchange', function () { render(false); });
+  render(true);
+  loadRemote();
+})();
