@@ -102,7 +102,7 @@ ul.awards .d{color:#6f6f6f}
 /* bio */
 .biopage .b-left{position:absolute;left:.7in;top:1.3in;width:3.7in}
 .biopage h1{margin:9pt 0 0;font-weight:300;font-size:26pt;line-height:1.07;letter-spacing:-.02em}
-.biopage .b-photo{width:2.2in;margin:.32in 0 0}
+.biopage .b-photo{width:1.25in;margin:.3in 0 0}
 .biopage .b-photo img{width:100%;height:auto;filter:grayscale(1)}
 .biopage .b-right{position:absolute;left:5.3in;right:2.5in;top:1.36in}
 .biopage .copy{font-size:12pt;line-height:1.55;margin:0 0 .19in;font-weight:400;color:#222}
