@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parent
 C = json.loads((ROOT/'content/projects.json').read_text(encoding='utf8'))
 OV = json.loads((ROOT/'content/overrides.json').read_text(encoding='utf8')) if (ROOT/'content/overrides.json').exists() else {}
 SITE, PROJECTS = C['site'], C['projects']
+# the order set in edit mode ('site.order' in the overrides) applies to the PDF as well
+_want = [s for s in str(OV.get('site.order', '')).split(',') if s]
+PDF_PROJECTS = [p for s in _want for p in C['projects'] if p['slug'] == s] + [p for p in C['projects'] if p['slug'] not in _want]
 
 def dims():
     from PIL import Image
@@ -203,10 +206,10 @@ def build_print():
     body = []
     body.append(f'''<section class="page cover"><div class="c-top"><span>{esc(SITE["name"])}</span><span>Portfolio</span></div>
 <div class="c-mid"><h1>{bind(val("site.intro", SITE["intro"]))}</h1>{"".join(f'<p class="intro-line">{esc(val(f"site.intro_line.{i}", l))}</p>' for i, l in enumerate(SITE.get("intro_lines", [])))}</div>
-<div class="c-bot"><span>{esc(SITE["work_label"])}</span><span>{len(PROJECTS)} projects</span></div></section>''')
-    toc = ''.join(f'<li><span class="n">{i+1:02d}</span><span class="t">{esc(val(p["slug"]+".tile", p["tile"]))}</span><span class="m">{esc(val(p["slug"]+".meta", p["meta"]))}</span></li>' for i, p in enumerate(PROJECTS))
+<div class="c-bot"><span>{esc(SITE["work_label"])}</span><span>{len(PDF_PROJECTS)} projects</span></div></section>''')
+    toc = ''.join(f'<li><span class="n">{i+1:02d}</span><span class="t">{esc(val(p["slug"]+".tile", p["tile"]))}</span><span class="m">{esc(val(p["slug"]+".meta", p["meta"]))}</span></li>' for i, p in enumerate(PDF_PROJECTS))
     body.append(f'<section class="page toc"><div class="run"><span>{esc(SITE["name"])}</span><span>Contents</span></div><ol>{toc}</ol></section>')
-    for i, p in enumerate(PROJECTS): body += pages_for(p, i+1)
+    for i, p in enumerate(PDF_PROJECTS): body += pages_for(p, i+1)
     page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>{esc(SITE["name"])} / Portfolio</title>
 <link rel="stylesheet" href="assets/css/print.css"></head><body>

@@ -207,6 +207,82 @@
    ]
   },
   {
+   "slug": "ibm-research-website",
+   "title": "IBM / Research Website",
+   "tile": "IBM Research Website",
+   "meta": "IBM Research / 2026 / research.ibm.com / Web design, interactive explainers",
+   "hero": "rweb-00",
+   "blocks": [
+    {
+     "id": "p1",
+     "type": "text",
+     "text": "IBM Research needed a front page that could keep pace with the research itself, and serve investors, analysts, researchers, recruits and executives at once."
+    },
+    {
+     "id": "i1",
+     "type": "image",
+     "src": "rweb-01"
+    },
+    {
+     "id": "p2",
+     "type": "text",
+     "text": "We rebuilt research.ibm.com around five focus areas, quantum, AI, semiconductors, algorithms and sensing, and one principle: everything is a blog. Fresh research leads. Nothing sits and goes stale."
+    },
+    {
+     "id": "r1",
+     "type": "row",
+     "images": [
+      "rweb-03",
+      "rweb-04"
+     ]
+    },
+    {
+     "id": "r2",
+     "type": "row",
+     "images": [
+      "rweb-05",
+      "rweb-06"
+     ]
+    },
+    {
+     "id": "p3",
+     "type": "text",
+     "text": "A live data bar counts publications, systems and circuits in real time. Interactive explainers let visitors handle the science: a quantum system, a wafer, an error-correcting code. An interactive timeline tells the history of the lab."
+    },
+    {
+     "id": "i6",
+     "type": "image",
+     "src": "rweb-02",
+     "size": "pan"
+    },
+    {
+     "id": "p4",
+     "type": "text",
+     "text": "The site launched in December 2026. First-year targets are a 20% increase in traffic and a 10% increase in engagement. It is being entered for the Webby Awards."
+    },
+    {
+     "id": "s1",
+     "type": "stats",
+     "items": [
+      {
+       "value": "5",
+       "label": "Focus areas"
+      },
+      {
+       "value": "+20%",
+       "label": "Traffic target, first year"
+      },
+      {
+       "value": "+10%",
+       "label": "Engagement target, first year"
+      }
+     ]
+    }
+   ],
+   "hero_pdf": "rweb-01",
+   "hero_fit": "contain"
+  },
+  {
    "slug": "ibm-quantum-roadmap",
    "title": "IBM / Quantum Roadmap",
    "tile": "IBM Quantum Roadmap",
@@ -368,82 +444,6 @@
      ]
     }
    ],
-   "hero_fit": "contain"
-  },
-  {
-   "slug": "ibm-research-website",
-   "title": "IBM / Research Website",
-   "tile": "IBM Research Website",
-   "meta": "IBM Research / 2026 / research.ibm.com / Web design, interactive explainers",
-   "hero": "rweb-00",
-   "blocks": [
-    {
-     "id": "p1",
-     "type": "text",
-     "text": "IBM Research needed a front page that could keep pace with the research itself, and serve investors, analysts, researchers, recruits and executives at once."
-    },
-    {
-     "id": "i1",
-     "type": "image",
-     "src": "rweb-01"
-    },
-    {
-     "id": "p2",
-     "type": "text",
-     "text": "We rebuilt research.ibm.com around five focus areas, quantum, AI, semiconductors, algorithms and sensing, and one principle: everything is a blog. Fresh research leads. Nothing sits and goes stale."
-    },
-    {
-     "id": "r1",
-     "type": "row",
-     "images": [
-      "rweb-03",
-      "rweb-04"
-     ]
-    },
-    {
-     "id": "r2",
-     "type": "row",
-     "images": [
-      "rweb-05",
-      "rweb-06"
-     ]
-    },
-    {
-     "id": "p3",
-     "type": "text",
-     "text": "A live data bar counts publications, systems and circuits in real time. Interactive explainers let visitors handle the science: a quantum system, a wafer, an error-correcting code. An interactive timeline tells the history of the lab."
-    },
-    {
-     "id": "i6",
-     "type": "image",
-     "src": "rweb-02",
-     "size": "pan"
-    },
-    {
-     "id": "p4",
-     "type": "text",
-     "text": "The site launched in December 2026. First-year targets are a 20% increase in traffic and a 10% increase in engagement. It is being entered for the Webby Awards."
-    },
-    {
-     "id": "s1",
-     "type": "stats",
-     "items": [
-      {
-       "value": "5",
-       "label": "Focus areas"
-      },
-      {
-       "value": "+20%",
-       "label": "Traffic target, first year"
-      },
-      {
-       "value": "+10%",
-       "label": "Engagement target, first year"
-      }
-     ]
-    }
-   ],
-   "hero_pdf": "rweb-01",
    "hero_fit": "contain"
   },
   {

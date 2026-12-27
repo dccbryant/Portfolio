@@ -99,6 +99,11 @@ body.editing [data-edit]:hover{outline-color:var(--ink)}
 body.editing [data-edit]:focus{outline:1.5px solid var(--ink);background:#fafafa}
 body.editing [data-edit].changed{box-shadow:-14px 0 0 -11px var(--ink)}
 body.editing{padding-bottom:92px}
+.tile-move{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tile-move button{font:inherit;font-size:13px;font-weight:400;color:var(--ink);background:#fff;border:1px solid var(--ink);padding:8px 12px;cursor:pointer;border-radius:0}
+.tile-move button:hover{background:var(--ink);color:#fff}
+.tile-move button:disabled{opacity:.3;cursor:default;background:#fff;color:var(--ink)}
+.tile-move span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-left:4px}
 .editbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#111;color:#fff;display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));font-size:13px;font-weight:400}
 body.editing .editbar{display:flex}
 .editbar .state{margin-right:auto;color:#c6c6c6;min-width:0;flex:1 1 180px}
