@@ -768,7 +768,7 @@
    "tile": "Visa",
    "meta": "Visa / Mobile web app, data visualization, installation",
    "fact": "Runs on real-time Visa network data. Also installed in the lobby at One Market Center",
-   "hero": "visa-film",
+   "hero": "visa-02",
    "blocks": [
     {
      "id": "p1",
